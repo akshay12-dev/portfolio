@@ -295,22 +295,53 @@ function projectCardHTML(repo){
         : "";
 
     return `
-    <div class="project-card" data-language="${escapeHTML(language)}">
-        <h3>
-            <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer">
-                ${escapeHTML(repo.name)}
-            </a>
-        </h3>
-        <p>${description}</p>
-        <div class="tech">
-            <span>${escapeHTML(language)}</span>
-            ${stars}
-        </div>
-        <div class="project-links">
-            <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
-            ${homepage}
+    <div class="project-card" data-language="${escapeHTML(language)}" tabindex="0" role="button" aria-label="${escapeHTML(repo.name)} — tap to flip for details">
+        <div class="project-card-inner">
+            <div class="project-front">
+                <h3>${escapeHTML(repo.name)}</h3>
+                <div class="tech">
+                    <span>${escapeHTML(language)}</span>
+                    ${stars}
+                </div>
+            </div>
+            <div class="project-back">
+                <p>${description}</p>
+                <div class="project-links">
+                    <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
+                    ${homepage}
+                </div>
+            </div>
         </div>
     </div>`;
+
+}
+
+function bindProjectFlipCards(){
+
+    document.querySelectorAll(".project-card").forEach(card=>{
+
+        card.addEventListener("click", (e)=>{
+
+            if(e.target.closest("a")) return;
+
+            card.classList.toggle("flipped");
+
+        });
+
+        card.addEventListener("keydown", (e)=>{
+
+            if(e.target.closest("a")) return;
+
+            if(e.key === "Enter" || e.key === " "){
+
+                e.preventDefault();
+                card.classList.toggle("flipped");
+
+            }
+
+        });
+
+    });
 
 }
 
@@ -389,6 +420,7 @@ async function loadGitHubProjects(){
         projectsGrid.innerHTML = repos.map(projectCardHTML).join("");
 
         buildFilterButtons(repos);
+        bindProjectFlipCards();
         bindButtonAnimations();
         revealOnScroll();
 
