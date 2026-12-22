@@ -268,6 +268,7 @@ console.log("Welcome to Akshay Chaubey's Portfolio 🚀");
 ========================================= */
 
 const GITHUB_USER = "akshay12-dev";
+const HIDDEN_REPOS = ["portfolio"];
 const projectsGrid = document.getElementById("projectsGrid");
 const filterButtonsContainer = document.getElementById("filterButtons");
 
@@ -375,7 +376,7 @@ async function loadGitHubProjects(){
         }
 
         const repos = (await response.json())
-            .filter(repo => !repo.fork)
+            .filter(repo => !repo.fork && !HIDDEN_REPOS.includes(repo.name.toLowerCase()))
             .sort((a, b) => new Date(b.pushed_at) - new Date(a.pushed_at));
 
         if(repos.length === 0){
