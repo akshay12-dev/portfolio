@@ -361,114 +361,6 @@ function buildFilterButtons(repos){
 
 }
 
-const LANG_COLORS = {
-
-    Python:"#3572A5",
-    JavaScript:"#f1e05a",
-    TypeScript:"#3178c6",
-    HTML:"#e34c26",
-    CSS:"#563d7c",
-    Java:"#b07219",
-    Kotlin:"#A97BFF",
-    "Jupyter Notebook":"#DA5B0B",
-    C:"#555555",
-    "C++":"#f34b7d",
-    "C#":"#178600",
-    PHP:"#4F5D95",
-    Ruby:"#701516",
-    Go:"#00ADD8",
-    Rust:"#dea584",
-    Shell:"#89e051"
-
-};
-
-function renderLanguageStats(container, totals){
-
-    const entries = Object.entries(totals)
-        .filter(([, value]) => value > 0)
-        .sort((a, b) => b[1] - a[1]);
-
-    if(entries.length === 0){
-
-        container.innerHTML =
-            '<p class="projects-status">No language data yet.</p>';
-        return;
-    }
-
-    const total = entries.reduce((sum, [, value]) => sum + value, 0);
-
-    container.innerHTML = entries.map(([language, value])=>{
-
-        const percent = Math.max(1, Math.round((value / total) * 100));
-        const color = LANG_COLORS[language] || "#00BCD4";
-
-        return `
-        <div class="skill">
-            <div class="skill-title">
-                <span>${escapeHTML(language)}</span>
-                <span>${percent}%</span>
-            </div>
-            <div class="progress">
-                <div class="progress-bar" style="width:${percent}%;background:${color}"></div>
-            </div>
-        </div>`;
-
-    }).join("");
-
-}
-
-async function loadLanguageStats(repos){
-
-    const container = document.getElementById("languageStats");
-
-    if(!container || repos.length === 0) return;
-
-    try{
-
-        const responses = await Promise.all(
-            repos.slice(0, 10).map(repo =>
-                fetch(repo.languages_url).then(res => {
-
-                    if(!res.ok) throw new Error("languages fetch failed");
-
-                    return res.json();
-
-                })
-            )
-        );
-
-        const totals = {};
-
-        responses.forEach(languages => {
-
-            Object.entries(languages).forEach(([language, bytes]) => {
-
-                totals[language] = (totals[language] || 0) + bytes;
-
-            });
-
-        });
-
-        renderLanguageStats(container, totals);
-
-    }catch(error){
-
-        console.error("Language stats fallback:", error);
-
-        const totals = {};
-
-        repos.forEach(repo => {
-
-            if(repo.language) totals[repo.language] = (totals[repo.language] || 0) + 1;
-
-        });
-
-        renderLanguageStats(container, totals);
-
-    }
-
-}
-
 async function loadGitHubProjects(){
 
     try{
@@ -490,9 +382,6 @@ async function loadGitHubProjects(){
 
             projectsGrid.innerHTML =
                 '<p class="projects-status">No public repositories found.</p>';
-
-            document.getElementById("languageStats").innerHTML =
-                '<p class="projects-status">No language data yet.</p>';
             return;
         }
 
@@ -501,7 +390,6 @@ async function loadGitHubProjects(){
         buildFilterButtons(repos);
         bindButtonAnimations();
         revealOnScroll();
-        loadLanguageStats(repos);
 
     }catch(error){
 
@@ -511,9 +399,6 @@ async function loadGitHubProjects(){
             '<p class="projects-status">Could not load projects from GitHub. ' +
             '<a href="https://github.com/' + GITHUB_USER + '" target="_blank" ' +
             'rel="noopener noreferrer">View repositories on GitHub</a>.</p>';
-
-        document.getElementById("languageStats").innerHTML =
-            '<p class="projects-status">Language stats unavailable right now.</p>';
 
     }
 
